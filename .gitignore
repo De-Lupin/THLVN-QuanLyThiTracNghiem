@@ -1,0 +1,14 @@
+# Cấu hình bí mật - KHÔNG đẩy lên GitHub
+config/config.php
+.env
+# Log và file người dùng tải lên
+storage/logs/*.log
+public/uploads/*
+!public/uploads/.gitkeep
+# Thư viện / hệ điều hành / IDE
+vendor/
+node_modules/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
