@@ -1,13 +1,12 @@
-# Cấu hình bí mật - KHÔNG đẩy lên GitHub
-config/config.php
+# Log, file đồng bộ sinh ra khi chạy
+/storage/logs/*
+!/storage/logs/.gitkeep
+/storage/sync/*
+!/storage/sync/.gitkeep
+# Cấu hình riêng từng máy (nếu tạo)
 .env
-# Log và file người dùng tải lên
-storage/logs/*.log
-public/uploads/*
-!public/uploads/.gitkeep
-# Thư viện / hệ điều hành / IDE
-vendor/
-node_modules/
+config/config.local.php
+# IDE / hệ điều hành
 .vscode/
 .idea/
 .DS_Store

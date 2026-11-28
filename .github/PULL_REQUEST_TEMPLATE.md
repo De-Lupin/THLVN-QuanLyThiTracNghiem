@@ -6,4 +6,4 @@
 - [ ] Chạy được trên XAMPP, không lỗi PHP
 - [ ] Đã tự test chức năng
 - [ ] Không có mật khẩu/cấu hình riêng trong code
-- [ ] Đã dùng prepared statement và htmlspecialchars
+- [ ] Đã dùng prepared statement (PDO) và e()/htmlspecialchars khi in dữ liệu

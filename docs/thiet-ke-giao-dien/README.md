@@ -1,1 +1,1 @@
-Ghi link Figma và xuất ảnh giao diện vào đây.
+Ghi link Figma, xuất ảnh wireframe vào đây.
