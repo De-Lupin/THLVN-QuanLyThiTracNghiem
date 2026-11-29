@@ -1,15 +1,6 @@
 # Hệ thống quản lý thi trắc nghiệm trực tuyến – ĐH Quy Nhơn
 
 Học phần: Thực hành làm việc nhóm (THLVN) – Nhóm 06 · GVHD: ThS. Đinh Thị Mỹ Cảnh
-Công nghệ: **PHP thuần (PDO) + MySQL**, chạy bằng XAMPP. Phạm vi bản này: Trang chủ chung, Đăng ký / Đăng nhập / Quên mật khẩu và 7 màn hình Admin (SCR-001 → SCR-014).
-
-## Thành viên
-| Họ tên | MSSV |
-|---|---|
-| Võ Tiếc Cương | 4751050024 |
-| Võ Trần Hoàng Phát | 4751050232 |
-| Nguyễn Gia Lực | 4751050180 |
-| Nguyễn Ngô Công Vinh | 4751050370 |
 
 Trello: (dán link) · Figma: (dán link) · Testcase: (dán link)
 
