@@ -17,6 +17,7 @@ $cu = current_user(); $nav = $nav ?? ''; ?>
   <?php if ($cu): ?>
     <span><b><?= e($cu['ho_ten'] ?: $cu['ma_dinh_danh']) ?></b> · <?= e(VAI_TRO[$cu['vai_tro']]) ?></span>
     <?php if ($cu['vai_tro'] === 'admin'): ?><a class="btn btn-sm btn-primary" href="<?= e(url('admin/index.php')) ?>">Trang quản trị</a><?php endif; ?>
+    <?php if ($cu['vai_tro'] === 'can_bo'): ?><a class="btn btn-sm btn-primary" href="<?= e(url('can-bo/ca-thi.php')) ?>">Trang cán bộ</a><?php endif; ?>
     <form method="post" action="<?= e(url('dang-xuat.php')) ?>"><?= csrf_field() ?><button class="btn btn-sm">Đăng xuất</button></form>
   <?php else: ?>
     <a class="btn btn-sm" href="<?= e(url('dang-nhap.php')) ?>">Đăng nhập</a>

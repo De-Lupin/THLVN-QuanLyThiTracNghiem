@@ -71,7 +71,10 @@ function safe_next(string $n): string {
     if ($n === '' || $n[0] !== '/' || str_starts_with($n, '//') || str_contains($n, '\\')) return '';
     return $n;   // chỉ cho phép đường dẫn nội bộ (chống open redirect)
 }
-function home_for(array $u): string { return $u['vai_tro'] === 'admin' ? url('admin/index.php') : url('index.php'); }
+function home_for(array $u): string {
+    if ($u['vai_tro'] === 'admin') return url('admin/index.php');
+    if ($u['vai_tro'] === 'can_bo') return url('can-bo/ca-thi.php');
+    return url('index.php'); }
 function require_login(): array {
     $u = current_user();
     if (!$u) redirect('dang-nhap.php?next=' . urlencode($_SERVER['REQUEST_URI'] ?? ''));

@@ -1,0 +1,12 @@
+/* Giao diện riêng cho khu vực Cán bộ coi thi. Nạp sau app.css, chỉ có tác dụng trong <body class="canbo">. */
+.canbo{--purple:#2a6fdb;--purple-d:#0b3a63}
+
+/* Hàng 4 thẻ chuyển màn */
+.cb-tabs{display:flex;gap:12px;flex-wrap:wrap;margin:0 0 22px}
+.cb-tab{flex:1;min-width:180px;text-align:center;padding:10px 14px;border:1px solid #555;border-radius:6px;background:#fff;color:#222;font-weight:600;font-size:14px}
+.cb-tab:hover{text-decoration:none;background:#eef3fc}
+.cb-tab.on{background:var(--purple);border-color:var(--purple-d);color:#fff}
+
+/* Chân trang xanh đậm như phác thảo */
+.canbo .foot{background:#0b3a63;color:#fff;border-top:0}
+.canbo .foot a{color:#fff}
