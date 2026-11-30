@@ -104,7 +104,7 @@ function svg_bars(array $labels, array $vals, int $h = 220): string {
     $o .= '<line x1="30" y1="' . $h . '" x2="' . $w . '" y2="' . $h . '" stroke="#999"/>';
     foreach ($vals as $i => $v) {
         $bh = $max ? ($h - 24) * $v / $max : 0; $x = 36 + $i * $bw;
-        $o .= '<rect x="' . round($x, 1) . '" y="' . round($h - $bh, 1) . '" width="' . round($bw * .6, 1) . '" height="' . round($bh, 1) . '" fill="#8a2be2" opacity=".85"/>';
+        $o .= '<rect x="' . round($x, 1) . '" y="' . round($h - $bh, 1) . '" width="' . round($bw * .6, 1) . '" height="' . round($bh, 1) . '" fill="#1a73e8" opacity=".85"/>';
         $o .= '<text x="' . round($x + $bw * .3, 1) . '" y="' . round($h - $bh - 4, 1) . '" font-size="11" text-anchor="middle">' . (int)$v . '</text>';
         $o .= '<text x="' . round($x + $bw * .3, 1) . '" y="' . ($h + 16) . '" font-size="11" text-anchor="middle" fill="#555">' . e($labels[$i]) . '</text>';
     }
@@ -114,8 +114,8 @@ function svg_line(array $labels, array $vals, int $h = 220): string {
     if (!array_filter($vals)) return empty_box($h);
     $w = 520; $n = count($vals); $max = max($vals); $step = $n > 1 ? ($w - 60) / ($n - 1) : 0; $pts = []; $o = '<svg viewBox="0 0 ' . $w . ' ' . ($h + 28) . '" class="chart"><line x1="30" y1="' . $h . '" x2="' . $w . '" y2="' . $h . '" stroke="#999"/>';
     foreach ($vals as $i => $v) { $x = 40 + $i * $step; $y = $h - ($max ? ($h - 24) * $v / $max : 0); $pts[] = round($x, 1) . ',' . round($y, 1);
-        $o .= '<circle cx="' . round($x, 1) . '" cy="' . round($y, 1) . '" r="4" fill="#8a2be2"/><text x="' . round($x, 1) . '" y="' . ($h + 16) . '" font-size="11" text-anchor="middle" fill="#555">' . e($labels[$i]) . '</text>'; }
-    return $o . '<polyline fill="none" stroke="#8a2be2" stroke-width="2.5" points="' . implode(' ', $pts) . '"/></svg>';
+        $o .= '<circle cx="' . round($x, 1) . '" cy="' . round($y, 1) . '" r="4" fill="#1a73e8"/><text x="' . round($x, 1) . '" y="' . ($h + 16) . '" font-size="11" text-anchor="middle" fill="#555">' . e($labels[$i]) . '</text>'; }
+    return $o . '<polyline fill="none" stroke="#1a73e8" stroke-width="2.5" points="' . implode(' ', $pts) . '"/></svg>';
 }
 
 /* ---------- Xuất CSV (mở được bằng Excel, có BOM UTF-8) ---------- */
