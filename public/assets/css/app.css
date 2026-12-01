@@ -1,4 +1,5 @@
-:root{--purple:#8a2be2;--purple-d:#1558b0;--ink:#222;--muted:#666;--line:#d8d8d8;--bg:#fff;--green:#1e9e4a;--orange:#e67e22;--red:#d93025;--blue:#1a73e8}
+/* Giao diện chung. Đổi màu chủ đạo: sửa --purple (và --purple-d) ngay dưới đây. */
+:root{--purple:#8a2be2;--purple-d:#6f1fc0;--ink:#222;--muted:#666;--line:#d8d8d8;--bg:#fff;--green:#1e9e4a;--orange:#e67e22;--red:#d93025;--blue:#1a73e8}
 *{box-sizing:border-box}
 body{margin:0;font-family:"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg);font-size:15px;line-height:1.5}
 a{color:var(--purple);text-decoration:none}a:hover{text-decoration:underline}
@@ -14,7 +15,7 @@ h1,h2,h3{margin:0 0 .4em}
 /* ---- Form ---- */
 label{display:block;font-weight:600;margin:12px 0 4px;font-size:14px}
 input[type=text],input[type=password],input[type=email],input[type=number],input[type=date],input[type=file],select,textarea{width:100%;padding:9px 11px;border:1px solid #888;border-radius:5px;font:inherit;background:#fff}
-input:focus,select:focus,textarea:focus{outline:2px solid #aecbfa;border-color:var(--purple)}
+input:focus,select:focus,textarea:focus{outline:2px solid #d9b8f7;border-color:var(--purple)}
 input[readonly]{background:#f2f2f2}
 .pw{position:relative}.pw button{position:absolute;right:8px;top:7px;background:none;border:0;cursor:pointer;color:var(--muted);font-size:13px}
 .check{display:flex;gap:8px;align-items:center;font-weight:400;margin:8px 0}.check input{width:auto}
@@ -70,7 +71,7 @@ table.tbl{width:100%;border-collapse:collapse;font-size:14px}
 .sidebar .logo{display:flex;gap:10px;align-items:center;padding:0 18px 18px}.sidebar .logo i{width:32px;height:32px;background:var(--purple);color:#fff;font-style:normal;font-weight:700;display:flex;align-items:center;justify-content:center;border-radius:6px}
 .sidebar .logo b{font-size:13px;display:block}.sidebar .logo span{font-size:10px;font-weight:700;color:var(--purple)}
 .sidebar .grp{font-size:10px;font-weight:700;color:#888;padding:14px 18px 4px;letter-spacing:.04em}
-.sidebar a.it{display:block;padding:8px 18px;color:#222;font-size:14px}.sidebar a.it:hover{background:#e8f0fe;text-decoration:none}.sidebar a.it.on{background:var(--purple);color:#fff;font-weight:700}
+.sidebar a.it{display:block;padding:8px 18px;color:#222;font-size:14px}.sidebar a.it:hover{background:#f6f0fd;text-decoration:none}.sidebar a.it.on{background:var(--purple);color:#fff;font-weight:700}
 .sidebar .bot{margin-top:auto;padding:14px 18px;font-size:13px;display:flex;justify-content:space-between;align-items:center}
 .main-col{flex:1;min-width:0}
 .atop{display:flex;align-items:center;gap:16px;padding:12px 24px;border-bottom:1px solid var(--line)}
