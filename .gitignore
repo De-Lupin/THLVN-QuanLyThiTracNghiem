@@ -1,13 +1,7 @@
-# Log, file đồng bộ sinh ra khi chạy
 /storage/logs/*
 !/storage/logs/.gitkeep
 /storage/sync/*
 !/storage/sync/.gitkeep
-# Cấu hình riêng từng máy (nếu tạo)
-.env
-config/config.local.php
-# IDE / hệ điều hành
-.vscode/
-.idea/
 .DS_Store
-Thumbs.db
+.env
+*.local.php

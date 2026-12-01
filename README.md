@@ -1,61 +1,112 @@
 # Hệ thống quản lý thi trắc nghiệm trực tuyến – ĐH Quy Nhơn
 
-Học phần: Thực hành làm việc nhóm (THLVN) – Nhóm 06 · GVHD: ThS. Đinh Thị Mỹ Cảnh
-
-Trello: (dán link) · Figma: (dán link) · Testcase: (dán link)
+PHP thuần (PDO) + MySQL, chạy bằng XAMPP. Mã nguồn viết đơn giản, mỗi đoạn có chú thích tiếng Việt.
 
 ## Cấu trúc thư mục
 ```
 thitracnghiem/
 ├── public/            ← THƯ MỤC WEB (chỉ thư mục này mở ra trình duyệt)
-│   ├── index.php, dang-nhap.php, dang-ky.php, ...   (các trang)
-│   ├── admin/         ← các trang quản trị
-│   └── assets/        ← css, js, img
+│   ├── index.php, dang-nhap.php, doi-mat-khau.php, quen-mat-khau.php, ...   (các trang)
+│   ├── admin/         ← các trang quản trị (Admin và Trưởng khoa)
+│   └── assets/        ← css, js
 ├── app/               ← code xử lý, không mở trực tiếp
-│   ├── bootstrap.php, db.php, auth.php, helpers.php, mailer.php
+│   ├── bootstrap.php, db.php, auth.php, helpers.php, mailer.php, ui.php, dong_bo.php
 │   └── views/         ← header, footer, khung Admin
 ├── config/            ← config.php
 ├── database/          ← schema.sql, seed_demo.php
-├── storage/           ← logs/, sync/ (file sinh ra khi chạy)
+├── storage/           ← logs/ (mail.log), sync/ (tệp CSV tạm khi đồng bộ)
 ├── docs/              ← báo cáo, thiết kế giao diện, testcase
 └── .github/           ← mẫu Issue, Pull Request
 ```
+(Không còn `dang-ky.php`: phần mềm **không có đăng ký**, tài khoản do khoa cấp.)
 
-## 1. Cài đặt (XAMPP trên Windows)
-1. Clone repo vào `htdocs` với tên thư mục `thitracnghiem`:
-   `git clone <link repo> thitracnghiem`
-2. Mở XAMPP, bấm **Start** cho **Apache** và **MySQL**.
-3. Vào http://localhost/phpmyadmin → tab **Import** → chọn `database/schema.sql` → **Import**.
-4. Tạo dữ liệu mẫu: mở CMD tại thư mục dự án và chạy
-   `C:\xampp\php\php.exe database\seed_demo.php`
-5. Mở http://localhost/thitracnghiem/public/ (hoặc http://localhost/thitracnghiem/, sẽ tự chuyển sang `public/`).
+## Quy trình tài khoản
+- Tài khoản do **Admin hoặc Trưởng khoa cấp** (mục *Người dùng & phân quyền*) hoặc đồng bộ từ tệp CSV.
+- **Mật khẩu mặc định = Tên + mã định danh.** Tên = từ cuối của họ tên, bỏ dấu, viết hoa chữ đầu. Ví dụ *Võ Tiếc **Cương***, MSSV 4751050024 → `Cuong4751050024`.
+- **Lần đăng nhập đầu tiên bắt buộc đổi mật khẩu.**
+- **Quên mật khẩu:** nhập Email hoặc MSSV → “Gửi mã xác nhận” (mã 6 số qua email, hiệu lực 10 phút) → nhập mã → “Xác nhận” → đặt mật khẩu mới.
 
-Nếu MySQL có mật khẩu hoặc thư mục dự án tên khác, đặt biến môi trường `DB_PASS`, `APP_BASE_PATH` hoặc sửa `config/config.php` (`BASE_PATH` phải trỏ tới thư mục `public`).
+## Yêu cầu hệ thống
+- **PHP 8.1 trở lên** (mã dùng `match`, `str_starts_with`, kiểu trả về `never`) với 2 extension `pdo_mysql` và `mbstring` — bản XAMPP mới đã bật sẵn. Bộ kiểm thử gốc chạy trên PHP 8.3 + MariaDB 10.11.
+- **MySQL / MariaDB** (XAMPP đi kèm MariaDB). Thư mục `storage/logs` và `storage/sync` phải ghi được.
 
-## 2. Tài khoản mẫu (sau bước 4)
-| Vai trò | Mã đăng nhập | Mật khẩu |
+## Cài đặt với XAMPP (Windows)
+1. Chép thư mục `thitracnghiem` vào `C:\xampp\htdocs\`.
+2. Mở XAMPP Control Panel, **Start** Apache và MySQL.
+3. Vào http://localhost/phpmyadmin → **Import** → chọn `database/schema.sql`. (Import lại nhiều lần vẫn an toàn: bảng đã có được giữ nguyên, không bị xóa hay nhân đôi dữ liệu gốc.)
+4. (Nên làm) Tạo dữ liệu mẫu: mở CMD tại thư mục dự án, chạy `C:\xampp\php\php.exe database\seed_demo.php`.
+5. Mở **http://localhost/thitracnghiem/public/**
+
+Đường dẫn web được tự nhận biết; MySQL có mật khẩu thì sửa `config/config.php`.
+
+### Cách an toàn hơn: trỏ thẳng vào `public/`
+Để chỉ `public/` được phép mở ra web, các thư mục khác hoàn toàn nằm ngoài tầm với của trình duyệt, tạo VirtualHost trong `C:\xampp\apache\conf\extra\httpd-vhosts.conf`:
+```apache
+<VirtualHost *:80>
+    ServerName thitracnghiem.local
+    DocumentRoot "C:/xampp/htdocs/thitracnghiem/public"
+    <Directory "C:/xampp/htdocs/thitracnghiem/public">
+        Require all granted
+    </Directory>
+</VirtualHost>
+```
+rồi thêm dòng `127.0.0.1 thitracnghiem.local` vào `C:\Windows\System32\drivers\etc\hosts`, khởi động lại Apache và mở http://thitracnghiem.local/.  
+Nếu **không** làm vậy, các thư mục `app/`, `config/`, `database/`, `storage/`, `docs/` vẫn được chặn bằng tệp `.htaccess` (có hiệu lực với Apache của XAMPP, **không** có hiệu lực với `php -S`).
+
+### Chạy nhanh không cần Apache (để học / thử)
+```
+php -S localhost:8000 -t public
+```
+
+## Tài khoản mẫu (sau bước 4)
+| Vai trò | Đăng nhập | Mật khẩu lần đầu | Ghi chú |
+|---|---|---|---|
+| Admin | `AD0001` | `Admin@123` | không bắt đổi (để demo) |
+| Trưởng khoa CNTT | `TK0001` | `TamTK0001` | phải đổi mật khẩu |
+| Trưởng khoa Toán | `TK0002` | `LanTK0002` | phải đổi mật khẩu |
+| Giảng viên | `GV0012` | `AnGV0012` | |
+| Sinh viên | `4751050011` | `Cuong4751050011` | “Trần Quốc Cương” |
+
+Chỉ **Admin** và **Trưởng khoa** có giao diện riêng (khu quản trị); các vai trò khác đăng nhập được nhưng chỉ thấy trang công khai.
+
+## Admin và Trưởng khoa: cùng một giao diện, Trưởng khoa bị ẩn bớt
+| Chức năng | Admin | Trưởng khoa |
 |---|---|---|
-| Admin | `AD0001` | `Admin@123` |
-| Giảng viên | `GV0012`, `GV0013`, `GV0020` | `Demo@123` |
-| Cán bộ coi thi | `CB0005` | `Demo@123` |
-| Trưởng khoa | `TK0001` | `Demo@123` |
-| Sinh viên | `4751050010` … `4751050021` | `Demo@123` |
+| Dashboard | Toàn trường + hoạt động gần đây | Chỉ khoa mình + kỳ thi chờ duyệt |
+| Người dùng & phân quyền | Tất cả tài khoản, mọi vai trò | Chỉ sinh viên / giảng viên / cán bộ **của khoa mình** |
+| Cấp tài khoản mới | Mọi vai trò, mọi khoa | Chỉ 3 vai trò trên, khoa cố định là khoa mình |
+| Quản lý kỳ thi | Tất cả; duyệt, **khóa / mở khóa** | Chỉ khoa mình; **duyệt** kỳ thi quan trọng |
+| Ngân hàng câu hỏi | Tất cả; **ẩn / bật lại** | Chỉ khoa mình; chỉ xem |
+| Thống kê & báo cáo | Chọn khoa tùy ý | Cố định khoa mình |
+| Đồng bộ dữ liệu, Nhật ký hoạt động | Có | **Ẩn** (403) |
 
-Chỉ **Admin** có giao diện riêng trong bản này; các vai trò khác đăng nhập được nhưng chỉ thấy trang công khai.
+## Đọc code từ đâu?
+`app/bootstrap.php` (chạy đầu mọi trang) → `app/helpers.php` → `app/auth.php` → một trang đơn giản như `public/dang-nhap.php` → các trang admin (`public/admin/nguoi-dung.php` là ví dụ đầy đủ nhất). Mỗi trang theo thứ tự: **kiểm tra quyền → xử lý nút bấm (POST) → lấy dữ liệu → hiển thị HTML**. Bản đồ màn hình ↔ tệp: `docs/thiet-ke-giao-dien/README.md`.
 
-## 3. Bản đồ màn hình → tệp
-| Mã | Màn hình | Tệp |
-|---|---|---|
-| SCR-001 | Trang chủ | `public/index.php` (+ `lich-thi.php`, `ky-thi.php`, `thong-bao.php`, `huong-dan.php`, `vao-thi.php`) |
-| SCR-002/003/004 | Đăng ký bước 1/2/3 | `public/dang-ky.php?buoc=1..3`, `public/xac-minh.php` |
-| SCR-005 | Đăng nhập | `public/dang-nhap.php`, `public/dang-xuat.php` |
-| SCR-006 / 007 | Quên / đặt lại mật khẩu | `public/quen-mat-khau.php`, `public/dat-lai-mat-khau.php` |
-| SCR-008 | Admin – Dashboard | `public/admin/index.php` |
-| SCR-009 | Người dùng & phân quyền | `public/admin/nguoi-dung.php`, `nguoi-dung-form.php` |
-| SCR-010 | Quản lý kỳ thi | `public/admin/ky-thi.php`, `ky-thi-chi-tiet.php` |
-| SCR-011 | Ngân hàng câu hỏi | `public/admin/ngan-hang.php`, `cau-hoi-chi-tiet.php` |
-| SCR-012 | Thống kê & báo cáo | `public/admin/thong-ke.php` |
-| SCR-013 | Đồng bộ dữ liệu | `public/admin/dong-bo.php` |
-| SCR-014 | Nhật ký hoạt động | `public/admin/nhat-ky.php` |
+## Kiểm thử
+Bộ kiểm thử tự động (132 ca) và kết quả nằm trong `docs/testcase/`. Cách chạy ghi ở đầu `chay_kiem_thu.py`.
 
-Quy tắc làm việc nhóm: xem [CONTRIBUTING.md](CONTRIBUTING.md).
+## Bảo mật đã áp dụng
+- Prepared statements (chống SQL injection); `e()` cho mọi dữ liệu in ra (chống XSS); CSRF token cho mọi form POST.
+- Mật khẩu băm `password_hash`; mã khôi phục chỉ lưu bản băm, dùng một lần, hết hạn 10 phút, sai 5 lần thì khóa mã.
+- Đăng nhập sai 5 lần → khóa tạm 5 phút; lỗi chung; đổi mã phiên khi đăng nhập; chặn open redirect.
+- Phân quyền kiểm tra ở **máy chủ** cho từng thao tác; mọi thao tác quan trọng ghi **Nhật ký hoạt động**.
+- **Lưu ý:** mật khẩu mặc định “Tên + mã” dễ đoán, chỉ an toàn vì buộc đổi ngay lần đầu; chỉ cấp tài khoản ngay trước khi phát cho sinh viên.
+
+## Giới hạn của bản này
+- Chưa có phòng thi làm bài và giao diện riêng cho giảng viên / cán bộ coi thi / sinh viên.
+- **Email chưa gửi thật:** `MAIL_MODE = 'log'` ghi thư vào `storage/logs/mail.log` và **hiện mã xác nhận trên màn hình** để thử. Chạy thật: đổi sang `'mail'` (SMTP) hoặc PHPMailer.
+- Đồng bộ nhập từ tệp CSV; lịch tự động chỉ lưu cấu hình. Xuất PDF dùng chức năng in của trình duyệt.
+- Chạy thật: `APP_DEBUG = false`, đặt mật khẩu MySQL, dùng HTTPS, đổi mật khẩu Admin mẫu.
+
+## Đưa lên GitHub
+```bash
+cd thitracnghiem
+git init
+git add .
+git commit -m "Khởi tạo dự án thi trắc nghiệm"
+git branch -M main
+git remote add origin https://github.com/<tên-bạn>/<tên-repo>.git
+git push -u origin main
+```
+Tạo repo trống trên GitHub trước (không tick “Add a README”). **Đừng commit mật khẩu thật** vào `config/config.php`; `.gitignore` đã loại `storage/logs`, `storage/sync` và `.env`.
