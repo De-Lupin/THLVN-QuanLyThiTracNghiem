@@ -1,6 +1,6 @@
 # Hệ thống quản lý thi trắc nghiệm trực tuyến – ĐH Quy Nhơn
 
-PHP thuần (PDO) + MySQL, chạy bằng XAMPP. Mã nguồn viết đơn giản, mỗi đoạn có chú thích tiếng Việt.
+PHP thuần (PDO) + MySQL, chạy bằng XAMPP. 
 
 ## Cấu trúc thư mục
 ```
@@ -18,7 +18,7 @@ thitracnghiem/
 ├── docs/              ← báo cáo, thiết kế giao diện, testcase
 └── .github/           ← mẫu Issue, Pull Request
 ```
-(Không còn `dang-ky.php`: phần mềm **không có đăng ký**, tài khoản do khoa cấp.)
+
 
 ## Quy trình tài khoản
 - Tài khoản do **Admin hoặc Trưởng khoa cấp** (mục *Người dùng & phân quyền*) hoặc đồng bộ từ tệp CSV.
