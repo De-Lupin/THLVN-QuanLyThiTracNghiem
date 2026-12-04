@@ -1,7 +1,0 @@
-/storage/logs/*
-!/storage/logs/.gitkeep
-/storage/sync/*
-!/storage/sync/.gitkeep
-.DS_Store
-.env
-*.local.php
