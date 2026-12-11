@@ -44,7 +44,7 @@ const GV_TRANG_THAI = [
 ];
 const GV_TT_KY_THI = [
     'nhap'      => 'Bản nháp',
-    'cho_duyet' => 'Chờ Trưởng khoa duyệt',
+    'cho_duyet' => 'Chờ duyệt',
     'da_duyet'  => 'Đã duyệt',
     'tu_choi'   => 'Bị từ chối',
     'da_khoa'   => 'Đã khóa',
