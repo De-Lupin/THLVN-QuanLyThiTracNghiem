@@ -53,6 +53,9 @@ function thuc_hien_xu_ly_su_co(
 
     $thong_bao_can_gv = 'Trường hợp này cần giảng viên đồng ý: hãy chọn giảng viên và tích xác nhận giảng viên đã đồng ý.';
 
+    require_once __DIR__ . '/../../app/sinh_vien.php';
+    sv_nop_tu_dong_het_han($ma_ky_thi);
+
     db()->beginTransaction();
     try {
         $loai_su_co = '';
@@ -95,15 +98,16 @@ function thuc_hien_xu_ly_su_co(
                 if (!(int)$luot_thi['bi_khoa'] && !kiem_tra_mat_ket_noi($luot_thi)) {
                     throw new RuntimeException('Sinh viên đang kết nối ổn định và không bị khóa, không cần xử lý.');
                 }
-                q('UPDATE luot_thi SET bi_khoa = 0, so_lan_vao_lai = 0 WHERE id = ?', [(int)$luot_thi['id']]);
+                q('UPDATE luot_thi SET bi_khoa = 0, so_lan_vao_lai = 0, ket_noi_cuoi = NOW() WHERE id = ?', [(int)$luot_thi['id']]);
                 $loai_su_co = 'Cho tiếp tục bài đã lưu';
                 $ket_qua_xu_ly = 'Sinh viên tiếp tục từ bài đã lưu (' . (int)$luot_thi['so_cau_da_luu'] . '/' . (int)$ky_thi['so_cau'] . ' câu)';
             } elseif ($hanh_dong === 'gia_han') {
                 if ($luot_thi['nop_luc']) {
                     throw new RuntimeException('Sinh viên đã nộp bài, không gia hạn được. Nếu bài bị nộp tự động khi mất kết nối thì dùng "Mở lại bài thi".');
                 }
-                if (($so_phut > SO_PHUT_GIA_HAN_TOI_DA || $so_phut > (int)$luot_thi['mat_ket_noi_phut']) && !$ma_gv_dong_y) {
-                    throw new RuntimeException('Gia hạn vượt mức (quá ' . SO_PHUT_GIA_HAN_TOI_DA . ' phút hoặc quá thời gian mất kết nối ' . (int)$luot_thi['mat_ket_noi_phut'] . ' phút). ' . $thong_bao_can_gv);
+                $tong_phut_gia_han = (int)$luot_thi['cong_them_phut'] + $so_phut;
+                if (($tong_phut_gia_han > SO_PHUT_GIA_HAN_TOI_DA || $tong_phut_gia_han > (int)$luot_thi['mat_ket_noi_phut']) && !$ma_gv_dong_y) {
+                    throw new RuntimeException('Gia hạn vượt mức (tổng ' . $tong_phut_gia_han . ' phút, quá ' . SO_PHUT_GIA_HAN_TOI_DA . ' phút hoặc quá thời gian mất kết nối ' . (int)$luot_thi['mat_ket_noi_phut'] . ' phút). ' . $thong_bao_can_gv);
                 }
                 q('UPDATE luot_thi SET cong_them_phut = cong_them_phut + ? WHERE id = ?', [$so_phut, (int)$luot_thi['id']]);
                 $luot_thi_moi = $luot_thi;
@@ -125,7 +129,7 @@ function thuc_hien_xu_ly_su_co(
                 $so_phut_cong_tong = max((int)$luot_thi['cong_them_phut'], (int)ceil((time() + $so_phut * 60 - $moc_het_gio_goc) / 60));
                 q(
                     'UPDATE luot_thi SET nop_luc = NULL, nop_kieu = NULL, diem = NULL, so_cau_dung = NULL,
-                     bi_khoa = 0, mo_lai_so_lan = mo_lai_so_lan + 1, cong_them_phut = ? WHERE id = ?',
+                     bi_khoa = 0, ket_noi_cuoi = NOW(), mo_lai_so_lan = mo_lai_so_lan + 1, cong_them_phut = ? WHERE id = ?',
                     [$so_phut_cong_tong, (int)$luot_thi['id']]
                 );
                 $loai_su_co = "Mở lại bài thi ($so_phut phút)";
@@ -171,9 +175,18 @@ if ($ly_do === '' || mb_strlen($ly_do) > 255) {
 } elseif (empty($_POST['khach_quan'])) {
     $loi = 'Hãy tích xác nhận đây là sự cố khách quan.';
 } elseif (!empty($_POST['gv_dong_y'])) {
-    $giang_vien = fetch_one("SELECT id FROM users WHERE id = ? AND vai_tro = 'giang_vien'", [(int)post('gv_id')]);
+    $giang_vien = fetch_one(
+        "SELECT u.id FROM users u
+         WHERE u.id = ? AND u.vai_tro = 'giang_vien'
+           AND (
+               u.id = ?
+               OR EXISTS (SELECT 1 FROM phan_cong pc WHERE pc.user_id = u.id AND pc.hoc_phan_id = ?)
+               OR EXISTS (SELECT 1 FROM lop_hoc_phan lhp JOIN ky_thi kt ON kt.lop_hoc_phan_id = lhp.id WHERE kt.id = ? AND lhp.giang_vien_id = u.id)
+           )",
+        [(int)post('gv_id'), (int)($ky_thi_dang_chon['giang_vien_id'] ?? 0), (int)($ky_thi_dang_chon['hoc_phan_id'] ?? 0), $ma_ky_thi]
+    );
     if (!$giang_vien) {
-        $loi = 'Giảng viên đồng ý không hợp lệ.';
+        $loi = 'Giảng viên được chọn không phụ trách kỳ thi này.';
     } else {
         $ma_gv_dong_y = (int)$giang_vien['id'];
     }

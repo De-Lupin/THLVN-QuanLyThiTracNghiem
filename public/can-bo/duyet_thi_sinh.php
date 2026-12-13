@@ -103,15 +103,23 @@ if ($hanh_dong === 'xep') {
         flash('err', 'Ca thi này đã đóng, không xếp thêm sinh viên.');
         chuyen_trang_can_bo(lay_duong_dan_quay_lai_du_thi());
     }
+    if (kiem_tra_bien_ban_da_xac_nhan((int)$ca_dich['id'])) {
+        flash('err', 'Biên bản ca thi này đã được xác nhận, không thể xếp thêm sinh viên.');
+        chuyen_trang_can_bo(lay_duong_dan_quay_lai_du_thi());
+    }
 
     db()->beginTransaction();
     try {
         foreach ($danh_sach_dong as $dong) {
             if ((int)$dong['so_luot'] > 0) {
                 $ghi_bo_qua('đã vào thi nên không đổi ca được');
+            } elseif ($dong['trang_thai'] === 'da_loai') {
+                $ghi_bo_qua('đã bị loại khỏi danh sách');
+            } elseif (!empty($dong['ca_thi_id']) && kiem_tra_bien_ban_da_xac_nhan((int)$dong['ca_thi_id'])) {
+                $ghi_bo_qua('biên bản ca thi cũ đã được xác nhận');
             } elseif (!(int)$dong['du_dieu_kien']) {
                 $ghi_bo_qua('không đủ điều kiện dự thi');
-            } elseif ((int)$dong['ca_thi_id'] === (int)$ca_dich['id'] && $dong['trang_thai'] !== 'da_loai') {
+            } elseif ((int)$dong['ca_thi_id'] === (int)$ca_dich['id']) {
                 $ghi_bo_qua('đã ở sẵn trong ca này');
             } else {
                 q("UPDATE du_thi SET ca_thi_id = ?, trang_thai = 'chua_duyet', nguoi_duyet_id = NULL, duyet_luc = NULL WHERE id = ?", [(int)$ca_dich['id'], (int)$dong['id']]);
@@ -127,9 +135,15 @@ if ($hanh_dong === 'xep') {
     log_action('Xếp sinh viên vào ca thi', "$ma_ky_chu ca #{$ca_dich['id']}: $so_cap_nhat sinh viên", $ma_can_bo);
     $thong_bao = "Đã xếp $so_cap_nhat sinh viên vào ca thi ngày " . date('d/m/Y', strtotime($ca_dich['ngay'])) . ' (' . substr($ca_dich['gio_mo'], 0, 5) . '), phòng ' . $ca_dich['phong'] . '. Những sinh viên đã duyệt được đổi ca sẽ cần duyệt lại.';
 } elseif ($hanh_dong === 'duyet') {
+    $map_ca_thi = [];
+    foreach (fetch_all('SELECT * FROM ca_thi WHERE ky_thi_id = ?', [$ma_ky_thi]) as $ca_item) {
+        $map_ca_thi[(int)$ca_item['id']] = $ca_item;
+    }
+
     db()->beginTransaction();
     try {
         foreach ($danh_sach_dong as $dong) {
+            $ca_cua_sv = $dong['ca_thi_id'] ? ($map_ca_thi[(int)$dong['ca_thi_id']] ?? null) : null;
             if ($dong['trang_thai'] === 'da_duyet') {
                 $ghi_bo_qua('đã được duyệt từ trước');
             } elseif ($dong['trang_thai'] === 'da_loai') {
@@ -138,12 +152,23 @@ if ($hanh_dong === 'xep') {
                 $ghi_bo_qua('không đủ điều kiện dự thi');
             } elseif (!$dong['ca_thi_id']) {
                 $ghi_bo_qua('chưa được xếp vào ca thi');
+            } elseif ($ca_cua_sv && kiem_tra_bien_ban_da_xac_nhan((int)$ca_cua_sv['id'])) {
+                $ghi_bo_qua('biên bản ca thi đã được xác nhận');
+            } elseif ($ca_cua_sv && lay_trang_thai_ca_thi($ca_cua_sv)[0] === 'da_dong') {
+                if (count($danh_sach_dong) === 1) {
+                    throw new RuntimeException('Ca thi này đã đóng, không thể duyệt thêm.');
+                }
+                $ghi_bo_qua('ca thi này đã đóng, không thể duyệt thêm');
             } else {
                 q("UPDATE du_thi SET trang_thai = 'da_duyet', nguoi_duyet_id = ?, duyet_luc = NOW() WHERE id = ?", [$ma_can_bo, (int)$dong['id']]);
                 $so_cap_nhat++;
             }
         }
         db()->commit();
+    } catch (RuntimeException $loi_nghiep_vu) {
+        db()->rollBack();
+        flash('err', $loi_nghiep_vu->getMessage());
+        chuyen_trang_can_bo(lay_duong_dan_quay_lai_du_thi());
     } catch (Throwable $loi_he_thong) {
         db()->rollBack();
         throw $loi_he_thong;
@@ -159,6 +184,8 @@ if ($hanh_dong === 'xep') {
                 $ghi_bo_qua('đã bị loại từ trước');
             } elseif ((int)$dong['so_luot'] > 0) {
                 $ghi_bo_qua('đã vào thi nên không loại được');
+            } elseif (!empty($dong['ca_thi_id']) && kiem_tra_bien_ban_da_xac_nhan((int)$dong['ca_thi_id'])) {
+                $ghi_bo_qua('biên bản ca thi đã được xác nhận');
             } else {
                 q("UPDATE du_thi SET trang_thai = 'da_loai', ca_thi_id = NULL, nguoi_duyet_id = NULL, duyet_luc = NULL WHERE id = ?", [(int)$dong['id']]);
                 $so_cap_nhat++;

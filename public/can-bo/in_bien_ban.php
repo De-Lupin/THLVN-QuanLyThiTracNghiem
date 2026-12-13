@@ -35,9 +35,21 @@ if ($da_xac_nhan) {
 }
 
 $danh_sach_lop_hp = array_column(
-    fetch_all('SELECT ten FROM lop_hoc_phan WHERE hoc_phan_id = ? ORDER BY id', [(int)$ky_thi_dang_chon['hoc_phan_id']]),
+    fetch_all('SELECT DISTINCT l.ten FROM du_thi d JOIN lop_hoc_phan l ON l.id = d.lop_hoc_phan_id WHERE d.ca_thi_id = ? ORDER BY l.ten', [$ma_ca_thi]),
     'ten'
 );
+if (!$danh_sach_lop_hp) {
+    $danh_sach_lop_hp = array_column(
+        fetch_all('SELECT l.ten FROM ky_thi k JOIN lop_hoc_phan l ON l.id = k.lop_hoc_phan_id WHERE k.id = ?', [$ma_ky_thi]),
+        'ten'
+    );
+}
+if (!$danh_sach_lop_hp) {
+    $danh_sach_lop_hp = array_column(
+        fetch_all('SELECT ten FROM lop_hoc_phan WHERE hoc_phan_id = ? ORDER BY id', [(int)$ky_thi_dang_chon['hoc_phan_id']]),
+        'ten'
+    );
+}
 $ten_can_bo_phu_trach = ($da_xac_nhan && !empty($bien_ban['nguoi_xn'])) ? $bien_ban['nguoi_xn'] : $can_bo_hien_tai['ho_ten'];
 $ma_can_bo_phu_trach = $can_bo_hien_tai['ma_dinh_danh'];
 if ($da_xac_nhan && !empty($bien_ban['nguoi_xac_nhan_id'])) {

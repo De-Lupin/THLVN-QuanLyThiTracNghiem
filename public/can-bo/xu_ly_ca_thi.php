@@ -69,6 +69,9 @@ if ($hanh_dong === 'tao_ca') {
     if (!$loi && $ngay < date('Y-m-d')) {
         $loi = 'Không tạo ca thi cho ngày đã qua.';
     }
+    if (!$loi && strtotime("$ngay $gio_dong") <= time()) {
+        $loi = 'Không tạo ca thi có thời gian kết thúc đã qua.';
+    }
     if (!$loi && kiem_tra_trung_phong($phong, $ngay, $gio_mo, $gio_dong, 0)) {
         $loi = "Phòng $phong đã có ca thi trùng giờ trong ngày này.";
     }
@@ -116,8 +119,14 @@ if ($hanh_dong === 'sua_ca' || $hanh_dong === 'huy_ca') {
         if (!$loi && lay_trang_thai_ca_thi($ca_thi)[0] === 'da_dong') {
             $loi = 'Ca thi đã đóng, không thể sửa.';
         }
+        if (!$loi && (int)fetch_val('SELECT COUNT(*) FROM luot_thi WHERE ca_thi_id = ?', [$ma_ca_thi]) > 0) {
+            $loi = 'Ca thi đã có sinh viên vào làm bài, không thể sửa.';
+        }
         if (!$loi && $ngay < date('Y-m-d')) {
             $loi = 'Không dời ca thi về ngày đã qua.';
+        }
+        if (!$loi && strtotime("$ngay $gio_dong") <= time()) {
+            $loi = 'Không dời ca thi sang thời gian kết thúc đã qua.';
         }
         if (!$loi && kiem_tra_trung_phong($phong, $ngay, $gio_mo, $gio_dong, $ma_ca_thi)) {
             $loi = "Phòng $phong đã có ca thi trùng giờ trong ngày này.";

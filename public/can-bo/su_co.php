@@ -14,7 +14,20 @@ $tong_so_cau = $ky_thi_dang_chon ? (int)$ky_thi_dang_chon['so_cau'] : 0;
 $thoi_luong = $ky_thi_dang_chon ? (int)$ky_thi_dang_chon['thoi_luong'] : 0;
 $ma_sv_chon = (int)get('sv');
 
-$danh_sach_giang_vien = fetch_all("SELECT id, ma_dinh_danh, ho_ten FROM users WHERE vai_tro = 'giang_vien' ORDER BY ho_ten");
+$danh_sach_giang_vien = $ky_thi_dang_chon
+    ? fetch_all(
+        "SELECT DISTINCT u.id, u.ma_dinh_danh, u.ho_ten
+         FROM users u
+         WHERE u.vai_tro = 'giang_vien'
+           AND (
+               u.id = ?
+               OR EXISTS (SELECT 1 FROM phan_cong pc WHERE pc.user_id = u.id AND pc.hoc_phan_id = ?)
+               OR EXISTS (SELECT 1 FROM lop_hoc_phan lhp JOIN ky_thi kt ON kt.lop_hoc_phan_id = lhp.id WHERE kt.id = ? AND lhp.giang_vien_id = u.id)
+           )
+         ORDER BY u.ho_ten",
+        [(int)($ky_thi_dang_chon['giang_vien_id'] ?? 0), (int)($ky_thi_dang_chon['hoc_phan_id'] ?? 0), $ma_ky_thi]
+    )
+    : [];
 $tao_link_su_co = fn(array $them = []) => 'su_co.php?' . http_build_query(array_filter(['ky' => $ma_ky_thi, 'ca' => $ma_ca_thi, 'sv' => $ma_sv_chon] + $them));
 
 /* ---------- Dữ liệu hiển thị ---------- */

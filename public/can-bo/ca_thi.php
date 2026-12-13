@@ -30,7 +30,7 @@ if (!$co_bang_du_thi) {
 }
 
 /* ---------- Lấy kỳ thi đã sẵn sàng ---------- */
-$danh_sach_ky_thi = fetch_all("SELECT id, ma, ten FROM ky_thi WHERE trang_thai IN ('da_duyet','da_khoa') ORDER BY id DESC");
+$danh_sach_ky_thi = fetch_all("SELECT id, ma, ten, hoc_phan_id, lop_hoc_phan_id, trang_thai FROM ky_thi WHERE trang_thai IN ('da_duyet','da_khoa') ORDER BY id DESC");
 $ma_ky_thi = (int)get('ky');
 $ky_thi_dang_chon = null;
 foreach ($danh_sach_ky_thi as $ky_thi) {
@@ -55,6 +55,25 @@ $thong_ke_du_thi = ['da_duyet' => 0, 'chua_duyet' => 0, 'da_loai' => 0];
 $danh_sach_lop_hp = [];
 
 if ($ky_thi_dang_chon) {
+    if ($ky_thi_dang_chon['trang_thai'] === 'da_duyet') {
+        if (!empty($ky_thi_dang_chon['lop_hoc_phan_id'])) {
+            q(
+                "INSERT IGNORE INTO du_thi (ky_thi_id, sinh_vien_id, lop_hoc_phan_id, du_dieu_kien, trang_thai)
+                 SELECT ?, ls.sinh_vien_id, ls.lop_hoc_phan_id, 1, 'chua_duyet'
+                 FROM lop_sinh_vien ls WHERE ls.lop_hoc_phan_id = ?",
+                [$ma_ky_thi, (int)$ky_thi_dang_chon['lop_hoc_phan_id']]
+            );
+        } elseif (!empty($ky_thi_dang_chon['hoc_phan_id'])) {
+            q(
+                "INSERT IGNORE INTO du_thi (ky_thi_id, sinh_vien_id, lop_hoc_phan_id, du_dieu_kien, trang_thai)
+                 SELECT ?, ls.sinh_vien_id, ls.lop_hoc_phan_id, 1, 'chua_duyet'
+                 FROM lop_sinh_vien ls
+                 JOIN lop_hoc_phan lhp ON lhp.id = ls.lop_hoc_phan_id
+                 WHERE lhp.hoc_phan_id = ?",
+                [$ma_ky_thi, (int)$ky_thi_dang_chon['hoc_phan_id']]
+            );
+        }
+    }
     $danh_sach_ca_thi = fetch_all('SELECT * FROM ca_thi WHERE ky_thi_id = ? ORDER BY ngay, gio_mo, id', [$ma_ky_thi]);
     $du_lieu_dem_ca = fetch_all(
         "SELECT ca_thi_id, COUNT(*) AS tong, SUM(trang_thai = 'da_duyet') AS duyet
