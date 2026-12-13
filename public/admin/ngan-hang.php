@@ -94,5 +94,5 @@ require ROOT . '/app/views/admin_top.php'; ?>
   </div>
   <div class="bar"><span class="muted small"><?= e(pager_info($pg, 'câu hỏi')) ?></span><?= pager_html($pg) ?></div>
 </div>
-<div class="muted small">Quy tắc: chỉ Admin được ẩn hoặc bật lại câu hỏi; nội dung do giảng viên phụ trách chỉnh sửa. Câu đã dùng trong đề không được xóa. “Cần rà soát”: câu Nhận biết có từ 10 lượt trả lời trở lên mà dưới 30% trả lời đúng.</div>
+<div class="panel muted small">Quy tắc: chỉ Admin được ẩn hoặc bật lại câu hỏi; nội dung do giảng viên phụ trách chỉnh sửa. Câu đã dùng trong đề không được xóa. “Cần rà soát”: câu Nhận biết có từ 10 lượt trả lời trở lên mà dưới 30% trả lời đúng.</div>
 <?php require ROOT . '/app/views/admin_bottom.php';

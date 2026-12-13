@@ -136,7 +136,7 @@ $mauTrangThai = [
 $apage = 'users';
 $atitle = 'Quản lý người dùng & phân quyền';
 $asub = 'Danh sách toàn bộ tài khoản: sinh viên, giảng viên, cán bộ coi thi, Trưởng khoa, Admin';
-$atools = '<a class="btn btn-primary" href="' . e(url('admin/nguoi-dung-form.php')) . '">Cấp tài khoản mới</a>';
+$atools = '<a class="btn btn-primary" href="' . e(url('admin/nguoi-dung-form.php')) . '">Thêm tài khoản nội bộ</a>';
 require ROOT . '/app/views/admin_top.php'; ?>
 
 <!-- Bộ lọc -->
