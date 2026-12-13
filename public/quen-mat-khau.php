@@ -71,7 +71,7 @@ if (is_post()) {
 $page_title = 'Quên mật khẩu';
 require ROOT . '/app/views/header.php'; ?>
 <div class="crumb"><a href="<?= e(url('index.php')) ?>">Trang chủ</a> › <a href="<?= e(url('dang-nhap.php')) ?>">Đăng nhập</a> › Quên mật khẩu</div>
-<div class="narrow card">
+<div class="narrow wide card">
   <h2>Quên mật khẩu</h2>
   <?= $loi ? '<div class="alert alert-err">' . e($loi) . '</div>' : '' ?>
   <?= $thongBao ? '<div class="alert alert-ok">' . e($thongBao) . '</div>' : '' ?>
@@ -81,7 +81,7 @@ require ROOT . '/app/views/header.php'; ?>
     <?= csrf_field() ?>
     <label>Nhập Email hoặc MSSV *</label>
     <input type="text" name="dinh_danh" value="<?= old('dinh_danh') ?>" placeholder="Email hoặc mã số sinh viên / mã cán bộ" required>
-    <p style="margin:10px 0 0"><button class="btn btn-sm" name="act" value="gui_ma" formnovalidate>Gửi mã xác nhận</button></p>
+    <p class="right-act" style="margin:10px 0 0"><button class="btn btn-sm" name="act" value="gui_ma" formnovalidate>Gửi mã xác nhận</button></p>
 
     <label style="margin-top:18px">Mã xác nhận</label>
     <input type="text" name="ma_xac_nhan" inputmode="numeric" maxlength="6" placeholder="Nhập mã 6 số trong email" autocomplete="off">

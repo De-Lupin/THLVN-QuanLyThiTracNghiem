@@ -40,7 +40,7 @@ require ROOT . '/app/views/header.php'; ?>
 </section>
 
 <!-- Kỳ thi giữa kỳ / cuối kỳ -->
-<div class="sec-h"><h2>Kỳ thi giữa kỳ & cuối kỳ sắp diễn ra</h2><a href="<?= e(url('lich-thi.php')) ?>">Xem tất cả các kỳ thi ›</a></div>
+<div class="sec-h"><h2>Kỳ thi giữa kỳ & cuối kỳ sắp diễn ra</h2><a href="<?= e(url('lich-thi.php')) ?>">Xem tất cả ›</a></div>
 <?php if ($kyThiChinh): ?>
   <div class="grid g3"><?php foreach ($kyThiChinh as $k) ve_the_ky_thi($k); ?></div>
 <?php else: ?>

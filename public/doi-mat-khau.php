@@ -27,7 +27,8 @@ if (is_post()) {
 
 $page_title = 'Đổi mật khẩu';
 require ROOT . '/app/views/header.php'; ?>
-<div class="narrow card">
+<div class="crumb"><a href="<?= e(url('index.php')) ?>">Trang chủ</a> › Đổi mật khẩu</div>
+<div class="narrow wide card">
   <h2>Đổi mật khẩu</h2>
   <?php if ($batBuoc): ?>
     <div class="alert alert-warn">Đây là lần đăng nhập đầu tiên (hoặc mật khẩu vừa được cấp lại). Bạn phải đổi mật khẩu mặc định để tiếp tục sử dụng hệ thống.</div>
@@ -42,7 +43,7 @@ require ROOT . '/app/views/header.php'; ?>
     <label>Nhập lại mật khẩu mới *</label>
     <div class="pw"><input type="password" name="mat_khau2" required><button type="button" data-toggle-pw>Hiện</button></div>
     <div class="hint">Tối thiểu 8 ký tự, gồm cả chữ và số, khác mật khẩu hiện tại.</div>
-    <p style="margin-top:18px"><button class="btn btn-primary btn-block">Đổi mật khẩu</button></p>
+    <p style="margin-top:18px"><button class="btn btn-primary">Đổi mật khẩu</button></p>
   </form>
   <?php if ($batBuoc): ?>
     <form method="post" action="<?= e(url('dang-xuat.php')) ?>" class="center"><?= csrf_field() ?><button class="link-btn">Đăng xuất</button></form>
