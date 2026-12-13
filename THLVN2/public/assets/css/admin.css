@@ -1,0 +1,35 @@
+/* Giao diện riêng của Admin (nạp sau app.css). Đổi màu chủ đề tại --purple / --purple-d. */
+:root{--purple:#1d5fd1;--purple-d:#164aa6;--blue:#0e7490;--line:#c3d3ec;--bg:#f3f6fb;--soft:#e8f0fd}
+.sidebar{width:250px;padding-top:0}
+.sidebar .logo{height:74px;padding:0 18px;border-bottom:1px solid var(--line)}
+.sidebar .grp{font-size:11px;padding-top:18px}
+.sidebar a.it{padding:11px 18px;margin:0 8px;border-radius:6px}
+.sidebar a.it:hover{background:var(--soft)}
+.sidebar a.it.on:hover{background:var(--purple-d)}
+.sidebar .bot{border-top:1px solid var(--line)}
+.atop{height:74px;background:#fff}
+.atop form.search{max-width:520px}
+.avatar{border-radius:50%;width:40px;height:40px}
+.acontent{padding:28px 36px 40px}
+.ahead{border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:22px}
+.ahead h1{font-size:28px;color:#12356f}
+.panel,.card{border-color:var(--line);border-radius:8px;padding:20px}
+.tbl th{background:var(--soft);color:#12356f;border-bottom-color:var(--line);padding:14px 10px}
+.tbl td{padding:13px 10px;border-bottom-color:#e1e9f6}
+input:focus,select:focus,textarea:focus{outline-color:#a9c6f5}
+input[type=text],input[type=date],select{border-color:#8ea6cc}
+.btn{background:#fff;border-color:var(--purple);color:var(--purple-d)}
+.btn-primary,.btn-dark{background:var(--purple);border-color:var(--purple-d);color:#fff}
+/* Bộ lọc: các ô chia đều, nút nằm bên phải như bản phác thảo */
+.panel.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
+.panel.filters input,.panel.filters select{width:100%;min-width:0}
+.panel.filters .btn-dark{grid-column:1/-1;justify-self:end;min-width:120px}
+.panel.filters .btn-dark:has(+a){grid-column:auto;justify-self:stretch}
+.panel.filters a.btn{grid-column:1/-1;justify-self:end}
+/* Biểu đồ và khung chưa có dữ liệu */
+.chart rect{fill:var(--purple)}
+.chart polyline{stroke:var(--purple)}
+.chart circle{fill:var(--purple)}
+.ph rect{fill:#f8faff;stroke:var(--line)}
+.ph line{stroke:var(--line)}
+@media(max-width:900px){.sidebar{width:auto}.atop{height:auto}.acontent{padding:20px 16px}}

@@ -1,0 +1,11 @@
+<ol>
+    <li>Chỉ nhập mã vào phòng thi do giáo viên hoặc nhà trường cung cấp, không chia sẻ mã cho người khác.</li>
+    <li>Kiểm tra kết nối mạng và thiết bị trước khi vào phòng thi.</li>
+    <li>Chỉ được vào phòng thi khi có tên trong danh sách đã duyệt và trong thời gian mở ca.</li>
+    <li>Thời gian làm bài tính từ lúc bạn vào phòng thi, hết giờ hệ thống tự động nộp bài.</li>
+    <li>Mỗi câu hỏi chỉ chọn một đáp án. Đáp án được lưu tự động sau mỗi lần chọn.</li>
+    <li>Không tải lại trang liên tục, không mở nhiều tab thi cùng lúc.</li>
+    <li>Nếu mất mạng, hãy kết nối lại và vào lại phòng thi. Thời gian vẫn tiếp tục được tính.</li>
+    <li>Không trao đổi bài, không sử dụng tài liệu khi không được phép.</li>
+    <li>Khi gặp sự cố thiết bị hoặc mất kết nối, báo ngay cán bộ coi thi để được hỗ trợ.</li>
+</ol>
