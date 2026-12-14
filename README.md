@@ -65,6 +65,7 @@ php -S localhost:8000 -t public
 | Trưởng khoa CNTT | `TK0001` | `TamTK0001` | phải đổi mật khẩu |
 | Trưởng khoa Toán | `TK0002` | `LanTK0002` | phải đổi mật khẩu |
 | Giảng viên | `GV0012` | `AnGV0012` | |
+| Cán Bộ |'CB0005' | 'HaCB0005'||
 | Sinh viên | `4751050011` | `Cuong4751050011` | “Trần Quốc Cương” |
 
 Chỉ **Admin** và **Trưởng khoa** có giao diện riêng (khu quản trị); các vai trò khác đăng nhập được nhưng chỉ thấy trang công khai.
