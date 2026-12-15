@@ -249,15 +249,114 @@ function sv_cham_diem_luot_thi(array $luotThi, array $kt, string $nopKieu = 'thu
         return;   // đã được nộp trước đó: không cộng thống kê lần nữa
     }
 
-    // Đồng bộ thống kê câu hỏi
+    // Đồng bộ thống kê câu hỏi — chỉ tính câu ĐÃ trả lời (câu bỏ trống không tính là một lượt trả lời)
     q(
         'UPDATE cau_hoi c
          JOIN bai_lam_chi_tiet b ON b.cau_hoi_id = c.id
          SET c.so_luot_tra_loi = c.so_luot_tra_loi + 1,
              c.so_luot_dung = c.so_luot_dung + b.dung
-         WHERE b.luot_thi_id = ?',
+         WHERE b.luot_thi_id = ? AND b.dap_an_id IS NOT NULL',
         [(int)$luotThi['id']]
     );
+}
+
+/**
+ * Lý do chưa vào được phòng thi (rỗng nếu được vào). Dùng cho phòng chờ để sinh viên biết rõ nguyên nhân.
+ */
+function sv_ly_do_chua_vao_thi(array $kt): string
+{
+    if ($kt['trang_thai'] === 'da_khoa') {
+        return 'Kỳ thi đã bị khóa.';
+    }
+    if ($kt['trang_thai'] !== 'da_duyet') {
+        return 'Kỳ thi chưa được duyệt.';
+    }
+    if (empty($kt['gio_bat_dau'])) {
+        return 'Bạn chưa được xếp vào ca thi nào.';
+    }
+    if (($kt['trang_thai_du_thi'] ?? null) !== 'da_duyet') {
+        return 'Bạn chưa được cán bộ coi thi duyệt vào ca thi này. Vui lòng liên hệ cán bộ coi thi.';
+    }
+    if (!(int)$kt['du_dieu_kien']) {
+        return 'Bạn chưa đủ điều kiện dự thi. Vui lòng liên hệ khoa.';
+    }
+    $now = time();
+    if ($now > strtotime($kt['gio_ket_thuc'])) {
+        return 'Ca thi đã đóng.';
+    }
+    if ($now < strtotime($kt['gio_bat_dau'])) {
+        return 'Chưa đến giờ thi.';
+    }
+    return '';
+}
+
+/** Mọi ca thi của kỳ thi đã kết thúc chưa? (không có ca nào = coi như đã kết thúc) */
+function sv_da_het_tat_ca_ca_thi(int $kyThiId): bool
+{
+    return (int)fetch_val(
+        'SELECT COUNT(*) FROM ca_thi WHERE ky_thi_id = ? AND TIMESTAMP(ngay, gio_dong) > NOW()',
+        [$kyThiId]
+    ) === 0;
+}
+
+/**
+ * Sinh viên đã xác nhận (đọc lưu ý + nhập mã) cho LƯỢT THI HIỆN TẠI chưa?
+ * Giá trị lưu trong session = số lượt đã nộp + 1 tại thời điểm xác nhận; nộp bài xong thì không còn khớp,
+ * nên thi lại bắt buộc xác nhận / nhập mã lại (không vào thẳng bằng đường dẫn).
+ */
+function sv_da_xac_nhan_vao_thi(int $kyThiId, int $svId): bool
+{
+    return (int)($_SESSION['da_xac_nhan_vao_thi'][$kyThiId] ?? 0) === sv_so_luot_da_nop($kyThiId, $svId) + 1;
+}
+
+function sv_danh_dau_da_xac_nhan(int $kyThiId, int $svId): void
+{
+    $_SESSION['da_xac_nhan_vao_thi'][$kyThiId] = sv_so_luot_da_nop($kyThiId, $svId) + 1;
+}
+
+/* ----- Khóa nhập sai mã vào phòng: lưu trong CSDL (xóa cookie / đổi trình duyệt cũng không reset được) ----- */
+
+const SV_SO_LAN_NHAP_MA_TOI_DA = 5;
+const SV_GIAY_KHOA_NHAP_MA = 60;
+
+function sv_dam_bao_bang_khoa_ma(): void
+{
+    static $xong = false;
+    if ($xong) return;
+    q('CREATE TABLE IF NOT EXISTS nhap_ma_phong_sai (
+          ky_thi_id INT NOT NULL,
+          sinh_vien_id INT NOT NULL,
+          so_lan INT NOT NULL DEFAULT 0,
+          khoa_den DATETIME DEFAULT NULL,
+          PRIMARY KEY (ky_thi_id, sinh_vien_id)
+       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4');
+    $xong = true;
+}
+
+/** Số giây còn bị khóa nhập mã (0 = không bị khóa). */
+function sv_giay_con_khoa_nhap_ma(int $kyThiId, int $svId): int
+{
+    sv_dam_bao_bang_khoa_ma();
+    $den = fetch_val('SELECT khoa_den FROM nhap_ma_phong_sai WHERE ky_thi_id = ? AND sinh_vien_id = ?', [$kyThiId, $svId]);
+    return $den ? max(0, strtotime((string)$den) - time()) : 0;
+}
+
+function sv_ghi_nhan_nhap_ma_sai(int $kyThiId, int $svId): void
+{
+    sv_dam_bao_bang_khoa_ma();
+    q('INSERT INTO nhap_ma_phong_sai (ky_thi_id, sinh_vien_id, so_lan) VALUES (?,?,1)
+       ON DUPLICATE KEY UPDATE so_lan = so_lan + 1', [$kyThiId, $svId]);
+    $so = (int)fetch_val('SELECT so_lan FROM nhap_ma_phong_sai WHERE ky_thi_id = ? AND sinh_vien_id = ?', [$kyThiId, $svId]);
+    if ($so >= SV_SO_LAN_NHAP_MA_TOI_DA) {
+        q('UPDATE nhap_ma_phong_sai SET so_lan = 0, khoa_den = DATE_ADD(NOW(), INTERVAL ' . (int)SV_GIAY_KHOA_NHAP_MA . ' SECOND)
+           WHERE ky_thi_id = ? AND sinh_vien_id = ?', [$kyThiId, $svId]);
+    }
+}
+
+function sv_xoa_nhap_ma_sai(int $kyThiId, int $svId): void
+{
+    sv_dam_bao_bang_khoa_ma();
+    q('DELETE FROM nhap_ma_phong_sai WHERE ky_thi_id = ? AND sinh_vien_id = ?', [$kyThiId, $svId]);
 }
 
 /** Hạn nộp (timestamp) của một lượt thi = lúc bắt đầu + thời lượng + số phút được cộng thêm. */
