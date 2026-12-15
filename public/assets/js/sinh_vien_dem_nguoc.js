@@ -9,6 +9,7 @@
     var duongDanLamBai = app.getAttribute('data-exam-url') || '';
     var phanDongHo = document.getElementById('dong_ho');
     var phanThongBao = document.getElementById('thong_bao_cho');
+    var phanLyDo = document.getElementById('ly_do_cho');
 
     function dinhDangThoiGian(tongSoGiay) {
         var gio = Math.floor(tongSoGiay / 3600);
@@ -35,6 +36,7 @@
                 } else if (typeof ketQua.so_giay_con_lai === 'number') {
                     soGiayConLai = ketQua.so_giay_con_lai;
                 }
+                if (phanLyDo && !ketQua.duoc_phep_vao) { phanLyDo.textContent = ketQua.ly_do || ''; }
             })
             .catch(function () { /* mất mạng: thử lại ở lần sau */ });
     }
