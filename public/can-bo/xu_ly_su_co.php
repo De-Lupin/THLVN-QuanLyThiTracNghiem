@@ -127,6 +127,10 @@ function thuc_hien_xu_ly_su_co(
                 }
                 $moc_het_gio_goc = strtotime($luot_thi['bat_dau']) + $thoi_luong * 60;
                 $so_phut_cong_tong = max((int)$luot_thi['cong_them_phut'], (int)ceil((time() + $so_phut * 60 - $moc_het_gio_goc) / 60));
+                // Hủy phần thống kê câu hỏi đã cộng lúc nộp trước đó (nộp lại sẽ cộng lại, tránh đếm đôi)
+                q('UPDATE cau_hoi c JOIN bai_lam_chi_tiet b ON b.cau_hoi_id = c.id
+                   SET c.so_luot_tra_loi = GREATEST(0, c.so_luot_tra_loi - 1), c.so_luot_dung = GREATEST(0, c.so_luot_dung - b.dung)
+                   WHERE b.luot_thi_id = ? AND b.dap_an_id IS NOT NULL', [(int)$luot_thi['id']]);
                 q(
                     'UPDATE luot_thi SET nop_luc = NULL, nop_kieu = NULL, diem = NULL, so_cau_dung = NULL,
                      bi_khoa = 0, ket_noi_cuoi = NOW(), mo_lai_so_lan = mo_lai_so_lan + 1, cong_them_phut = ? WHERE id = ?',
