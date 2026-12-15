@@ -33,8 +33,10 @@ if (is_post()) {
         elseif ($user['trang_thai'] === 'bi_khoa')           $loi = 'Tài khoản đã bị khóa. Vui lòng liên hệ khoa hoặc quản trị viên.';
         elseif (!$user['email'])                             $loi = 'Tài khoản chưa có email. Vui lòng liên hệ khoa để được cấp lại mật khẩu.';
         else {
-            $lanCuoi = fetch_val('SELECT MAX(created_at) FROM password_resets WHERE user_id = ?', [$user['id']]);
-            if ($lanCuoi && time() - strtotime($lanCuoi) < 60) {
+            $cuoi = fetch_one('SELECT created_at, so_lan_thu FROM password_resets WHERE user_id = ? ORDER BY id DESC LIMIT 1', [$user['id']]);
+            $lanCuoi = $cuoi['created_at'] ?? null;
+            $daBiKhoa = $cuoi && (int)$cuoi['so_lan_thu'] >= SO_LAN_THU_TOI_DA;     // mã cũ đã bị vô hiệu do nhập sai: cho xin mã mới ngay
+            if ($lanCuoi && !$daBiKhoa && time() - strtotime($lanCuoi) < 60) {
                 $loi = 'Vui lòng đợi 1 phút trước khi yêu cầu mã mới.';
             } else {
                 $ma = str_pad((string)random_int(0, 999999), 6, '0', STR_PAD_LEFT);                          // mã 6 chữ số
@@ -57,7 +59,12 @@ if (is_post()) {
         elseif ($the['so_lan_thu'] >= SO_LAN_THU_TOI_DA)      $loi = 'Bạn đã nhập sai quá nhiều lần. Hãy bấm “Gửi mã xác nhận” để nhận mã mới.';
         elseif (!password_verify($ma, $the['token_hash'])) {
             q('UPDATE password_resets SET so_lan_thu = so_lan_thu + 1 WHERE id = ?', [$the['id']]);
-            $loi = $loiChung;
+            if ((int)$the['so_lan_thu'] + 1 >= SO_LAN_THU_TOI_DA) {
+                q('UPDATE password_resets SET used_at = NOW() WHERE id = ?', [$the['id']]);          // vô hiệu hóa mã
+                $loi = 'Bạn đã nhập sai ' . SO_LAN_THU_TOI_DA . ' lần, mã xác nhận đã bị vô hiệu. Hãy bấm “Gửi mã xác nhận” để nhận mã mới.';
+            } else {
+                $loi = $loiChung;
+            }
         } else {
             q('UPDATE password_resets SET used_at = NOW() WHERE id = ?', [$the['id']]);                       // mã chỉ dùng 1 lần
             session_regenerate_id(true);
@@ -79,6 +86,7 @@ require ROOT . '/app/views/header.php'; ?>
 
   <form method="post">
     <?= csrf_field() ?>
+    <button name="act" value="xac_nhan" tabindex="-1" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">Xác nhận</button><!-- nút mặc định khi nhấn Enter -->
     <label>Nhập Email hoặc MSSV *</label>
     <input type="text" name="dinh_danh" value="<?= old('dinh_danh') ?>" placeholder="Email hoặc mã số sinh viên / mã cán bộ" required>
     <p class="right-act" style="margin:10px 0 0"><button class="btn btn-sm" name="act" value="gui_ma" formnovalidate>Gửi mã xác nhận</button></p>
