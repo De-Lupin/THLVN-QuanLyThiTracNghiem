@@ -20,10 +20,12 @@ if (is_post()) {
     if ($khoaId && !fetch_val('SELECT 1 FROM khoa WHERE id = ?', [$khoaId])) $khoaId = null;
 
     // ----- Kiểm tra các trường chung -----
-    if (mb_strlen($f['ho_ten']) < 2 || mb_strlen($f['ho_ten']) > 120) $loi['ho_ten'] = 'Vui lòng nhập họ tên.';
+    if (mb_strlen($f['ho_ten']) < 2 || mb_strlen($f['ho_ten']) > 120) $loi['ho_ten'] = 'Họ tên phải từ 2 đến 120 ký tự.';
     if (!filter_var($f['email'], FILTER_VALIDATE_EMAIL))               $loi['email'] = 'Email không hợp lệ.';
+    elseif (mb_strlen($f['email']) > 150)                              $loi['email'] = 'Email tối đa 150 ký tự.';
     elseif (fetch_val('SELECT 1 FROM users WHERE email = ? AND id <> ?', [$f['email'], $user['id'] ?? 0])) $loi['email'] = 'Email này đã được sử dụng.';
     if ($f['so_dien_thoai'] !== '' && !preg_match('/^(0|\+84)\d{9,10}$/', $f['so_dien_thoai'])) $loi['so_dien_thoai'] = 'Số điện thoại không hợp lệ.';
+    if ($f['lop'] !== '' && mb_strlen($f['lop']) > 40)                 $loi['lop'] = 'Tên lớp tối đa 40 ký tự.';
 
     if (!$user) {
         // ===== CẤP TÀI KHOẢN MỚI =====
@@ -74,7 +76,7 @@ require ROOT . '/app/views/admin_top.php'; ?>
   <div class="row2">
     <div>
       <label>Mã định danh (tên đăng nhập) *</label>
-      <input type="text" name="ma_dinh_danh" value="<?= $gia('ma_dinh_danh') ?>" <?= $user ? 'readonly' : 'required' ?> placeholder="MSSV hoặc mã cán bộ">
+      <input type="text" name="ma_dinh_danh" maxlength="30" value="<?= $gia('ma_dinh_danh') ?>" <?= $user ? 'readonly' : 'required' ?> placeholder="MSSV hoặc mã cán bộ">
       <?= hien_loi($loi, 'ma_dinh_danh') ?>
     </div>
     <div>
@@ -85,8 +87,8 @@ require ROOT . '/app/views/admin_top.php'; ?>
         <?= select_html('vai_tro', $vaiTroDuocGan, $_POST['vai_tro'] ?? 'sinh_vien') ?><?= hien_loi($loi, 'vai_tro') ?>
       <?php endif; ?>
     </div>
-    <div><label>Họ và tên *</label><input type="text" name="ho_ten" value="<?= $gia('ho_ten') ?>" required><?= hien_loi($loi, 'ho_ten') ?></div>
-    <div><label>Email *</label><input type="email" name="email" value="<?= $gia('email') ?>" required><?= hien_loi($loi, 'email') ?><div class="hint">Dùng để nhận mã xác nhận khi quên mật khẩu.</div></div>
+    <div><label>Họ và tên *</label><input type="text" name="ho_ten" maxlength="120" value="<?= $gia('ho_ten') ?>" required><?= hien_loi($loi, 'ho_ten') ?></div>
+    <div><label>Email *</label><input type="email" name="email" maxlength="150" value="<?= $gia('email') ?>" required><?= hien_loi($loi, 'email') ?><div class="hint">Dùng để nhận mã xác nhận khi quên mật khẩu.</div></div>
     <div>
       <label>Khoa / Đơn vị</label>
       <?php if ($khoaTK !== null): ?>
@@ -95,8 +97,8 @@ require ROOT . '/app/views/admin_top.php'; ?>
         <?= select_html('khoa_id', opts_from_rows(khoa_options()), $_POST['khoa_id'] ?? ($user['khoa_id'] ?? ''), '— Chọn —') ?>
       <?php endif; ?>
     </div>
-    <div><label>Số điện thoại</label><input type="text" name="so_dien_thoai" value="<?= $gia('so_dien_thoai') ?>"><?= hien_loi($loi, 'so_dien_thoai') ?></div>
-    <div><label>Lớp (sinh viên)</label><input type="text" name="lop" value="<?= $gia('lop') ?>"></div>
+    <div><label>Số điện thoại</label><input type="text" name="so_dien_thoai" maxlength="15" value="<?= $gia('so_dien_thoai') ?>"><?= hien_loi($loi, 'so_dien_thoai') ?></div>
+    <div><label>Lớp (sinh viên)</label><input type="text" name="lop" maxlength="40" value="<?= $gia('lop') ?>"><?= hien_loi($loi, 'lop') ?></div>
   </div>
 
   <?php if ($user): ?>

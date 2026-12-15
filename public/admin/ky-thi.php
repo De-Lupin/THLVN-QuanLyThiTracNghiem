@@ -4,6 +4,20 @@
 require_once __DIR__ . '/../../app/bootstrap.php';
 [$me, $laAdmin, $khoaTK] = quan_tri();
 
+// Đảm bảo cột trang_thai_truoc_khoa tồn tại (tương thích CSDL cũ chưa chạy lại schema.sql)
+$coCotTrangThaiTruocKhoa = (bool)fetch_val(
+    "SELECT 1 FROM information_schema.COLUMNS
+     WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'ky_thi' AND COLUMN_NAME = 'trang_thai_truoc_khoa'"
+);
+if (!$coCotTrangThaiTruocKhoa) {
+    try {
+        q("ALTER TABLE ky_thi ADD COLUMN trang_thai_truoc_khoa enum('nhap','cho_duyet','da_duyet','tu_choi') DEFAULT NULL AFTER trang_thai");
+        $coCotTrangThaiTruocKhoa = true;
+    } catch (Throwable $e) {
+        // Bỏ qua nếu tài khoản DB không có quyền ALTER; vẫn chạy được với fallback bên dưới
+    }
+}
+
 // ----- Duyệt / khóa / mở khóa kỳ thi -----
 if (is_post()) {
     csrf_verify();
@@ -24,12 +38,20 @@ if (is_post()) {
         q("UPDATE ky_thi SET trang_thai = 'tu_choi' WHERE id = ?", [$kyThi['id']]);
         log_action('Từ chối kỳ thi', $kyThi['ma']);
         flash('ok', 'Đã từ chối kỳ thi ' . $kyThi['ma'] . '. Giảng viên có thể chỉnh sửa và gửi lại.');
-    } elseif ($kyThi && $laAdmin && post('act') === 'khoa') {
-        q("UPDATE ky_thi SET trang_thai = 'da_khoa' WHERE id = ?", [$kyThi['id']]);
+    } elseif ($kyThi && $laAdmin && post('act') === 'khoa' && $kyThi['trang_thai'] !== 'da_khoa') {
+        if ($coCotTrangThaiTruocKhoa) {
+            q("UPDATE ky_thi SET trang_thai_truoc_khoa = trang_thai, trang_thai = 'da_khoa' WHERE id = ?", [$kyThi['id']]);
+        } else {
+            q("UPDATE ky_thi SET trang_thai = 'da_khoa' WHERE id = ?", [$kyThi['id']]);
+        }
         log_action('Khóa kỳ thi', $kyThi['ma']);
         flash('ok', 'Đã khóa kỳ thi ' . $kyThi['ma'] . '. Không thể tạo thêm ca thi mới; ca đang có sinh viên làm bài không bị ảnh hưởng.');
-    } elseif ($kyThi && $laAdmin && post('act') === 'mo_khoa') {
-        q("UPDATE ky_thi SET trang_thai = 'da_duyet' WHERE id = ?", [$kyThi['id']]);
+    } elseif ($kyThi && $laAdmin && post('act') === 'mo_khoa' && $kyThi['trang_thai'] === 'da_khoa') {
+        if ($coCotTrangThaiTruocKhoa) {
+            q("UPDATE ky_thi SET trang_thai = COALESCE(trang_thai_truoc_khoa, 'da_duyet'), trang_thai_truoc_khoa = NULL WHERE id = ?", [$kyThi['id']]);
+        } else {
+            q("UPDATE ky_thi SET trang_thai = 'da_duyet' WHERE id = ?", [$kyThi['id']]);
+        }
         log_action('Mở khóa kỳ thi', $kyThi['ma']);
         flash('ok', 'Đã mở khóa kỳ thi ' . $kyThi['ma'] . '.');
     }
