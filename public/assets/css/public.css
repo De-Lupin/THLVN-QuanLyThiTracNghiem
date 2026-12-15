@@ -1,0 +1,33 @@
+/* Giao diện xanh dương cho các trang công khai (trang chủ, đăng nhập, quên/đổi mật khẩu...). Nạp sau app.css. */
+:root{--purple:#1d5fd1;--purple-d:#164aa6;--blue:#0e7490;--line:#c3d3ec;--soft:#e8f0fd}
+.btn{background:#fff;border-color:var(--purple);color:var(--purple-d);border-radius:8px}
+.btn-primary,.btn-dark{background:var(--purple);border-color:var(--purple-d);color:#fff}
+input[type=text],input[type=password],input[type=email],select{border-color:#8ea6cc}
+input:focus,select:focus,textarea:focus{outline-color:#a9c6f5}
+/* Thanh đầu trang */
+.topbar{border-bottom:2px solid var(--purple);box-shadow:0 1px 0 var(--soft)}
+.topbar .in{padding:14px 24px}
+.brand b{font-size:18px;letter-spacing:.02em}
+.nav a{padding:8px 14px;border-radius:0;border-bottom:3px solid transparent;color:#1c2b45}
+.nav a:hover{text-decoration:none;color:var(--purple)}
+.nav a.on{color:var(--purple);border-bottom-color:var(--purple)}
+/* Trang chủ */
+.hero{background:var(--soft);border:1px solid var(--line);border-left:6px solid var(--purple);border-radius:8px;padding:40px}
+.hero h1{font-size:26px;color:#12356f}
+.sec-h{border-bottom:1px solid var(--line);padding-bottom:8px}
+.sec-h h2{font-size:20px;color:#12356f;margin:0}
+.exam{padding:0;overflow:hidden;display:flex;flex-direction:column}
+.exam::before{content:"";display:block;height:120px;background:linear-gradient(135deg,#cfe0fb,#e8f0fd 60%,#f5f9ff);border-bottom:1px solid var(--line)}
+.exam>*{margin-left:16px;margin-right:16px}
+.exam h3{margin-top:14px;color:#12356f}
+.exam .btns{margin-top:auto;padding:12px 0 16px}
+/* Đăng nhập, quên mật khẩu, đổi mật khẩu: khung có tiêu đề nằm trên viền */
+.auth .main,.narrow.card{position:relative;border:1px solid var(--line);border-radius:8px;padding:34px 30px 26px;margin-top:14px}
+.auth .main h2,.narrow.card>h2{position:absolute;top:-17px;left:18px;margin:0;padding:0 10px;background:#fff;color:#12356f;font-size:22px}
+.auth .side{background:var(--soft);border-color:var(--line);border-radius:8px}
+.auth .side h2{color:#12356f;font-size:18px}
+.narrow.wide{max-width:none;margin:22px 0}
+.right-act{text-align:right}
+.crumb a{color:var(--purple)}
+.foot{border-top:1px solid var(--line);background:#f8faff}
+@media(max-width:900px){.nav{margin-left:0;flex-wrap:wrap}}
