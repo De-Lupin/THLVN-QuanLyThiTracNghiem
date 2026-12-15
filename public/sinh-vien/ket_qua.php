@@ -19,17 +19,24 @@ $tu_dong_mat_mang = ($luot['nop_kieu'] ?? '') === 'mat_ket_noi';
 $hien_diem = !$tu_dong_mat_mang && !empty($ky_thi['cong_bo_diem']);
 $con_luot = sv_so_luot_da_nop($ma_ky_thi, $sv_id) < (int)$ky_thi['so_lan_thi'] && $ky_thi['trang_thai'] === 'da_duyet' && sv_duoc_phep_vao_thi($ky_thi);
 
+// Chỉ cho xem đáp án khi đã công bố điểm VÀ tất cả các ca thi của kỳ thi đã kết thúc (tránh lộ đề cho ca sau)
+$cho_xem_dap_an = $hien_diem && !empty($ky_thi['xem_dap_an']);
+$cho_ca_cuoi = $cho_xem_dap_an && !sv_da_het_tat_ca_ca_thi($ma_ky_thi) && $ky_thi['trang_thai'] !== 'da_khoa';
 $chi_tiet = [];
-if ($hien_diem && !empty($ky_thi['xem_dap_an'])) {
+if ($cho_xem_dap_an && !$cho_ca_cuoi) {
     $chi_tiet = fetch_all(
         'SELECT c.id, c.noi_dung, c.giai_thich, b.dap_an_id, b.dung,
                 (SELECT d.noi_dung FROM dap_an d WHERE d.cau_hoi_id = c.id AND d.dung = 1 ORDER BY d.thu_tu LIMIT 1) AS dap_an_dung,
                 (SELECT d.noi_dung FROM dap_an d WHERE d.id = b.dap_an_id) AS dap_an_chon
          FROM de_thi_cau_hoi dt JOIN cau_hoi c ON c.id = dt.cau_hoi_id
          LEFT JOIN bai_lam_chi_tiet b ON b.cau_hoi_id = c.id AND b.luot_thi_id = ?
-         WHERE dt.ky_thi_id = ? ORDER BY c.id',
+         WHERE dt.ky_thi_id = ?',
         [(int)$luot['id'], $ma_ky_thi]
     );
+    // Sắp xếp đúng thứ tự câu hỏi sinh viên đã thấy lúc làm bài (kể cả khi đề xáo trộn)
+    $thu_tu = [];
+    foreach (sv_ds_cau_hoi_de($ky_thi, $sv_id) as $vt => $c) { $thu_tu[(int)$c['id']] = $vt; }
+    usort($chi_tiet, static fn($a, $b) => ($thu_tu[(int)$a['id']] ?? PHP_INT_MAX) <=> ($thu_tu[(int)$b['id']] ?? PHP_INT_MAX));
 }
 
 $tieu_de_trang = 'Kết quả bài thi';
@@ -52,6 +59,9 @@ require ROOT . '/app/views/sinh_vien_top.php';
     <a href="gui_phan_hoi.php?ma_ky_thi=<?= $ma_ky_thi ?>">Gửi phản hồi về đề thi</a>
 </fieldset>
 
+<?php if ($cho_ca_cuoi): ?>
+<p><span class="huy_hieu huy_hieu_cam">Chưa mở xem đáp án</span> Bạn chỉ xem lại được đáp án sau khi tất cả các ca thi của kỳ thi này kết thúc.</p>
+<?php endif; ?>
 <?php if ($chi_tiet): ?>
 <fieldset>
     <legend>Xem lại đáp án</legend>

@@ -7,7 +7,7 @@ $ma_ky_thi = (int)($_GET['ma_ky_thi'] ?? 0);
 $ky_thi = sv_lay_ky_thi($ma_ky_thi, $sv_id);
 if (!$ky_thi) { sv_chuyen_trang('trang_chu.php'); }
 
-if (empty($_SESSION['da_xac_nhan_vao_thi'][$ma_ky_thi])) {
+if (!sv_da_xac_nhan_vao_thi($ma_ky_thi, $sv_id)) {
     sv_chuyen_trang('luu_y_quan_trong.php?ma_ky_thi=' . $ma_ky_thi);
 }
 if (sv_duoc_phep_vao_thi($ky_thi)) {
@@ -32,6 +32,7 @@ require ROOT . '/app/views/sinh_vien_top.php';
         <legend>Đếm ngược đến giờ thi</legend>
         <div class="dong_ho" id="dong_ho">--:--:--</div>
         <p id="thong_bao_cho" style="text-align:center"></p>
+        <p id="ly_do_cho" style="text-align:center;color:#b00000;font-weight:bold"><?= e(sv_ly_do_chua_vao_thi($ky_thi)) ?></p>
         <p style="text-align:center">Trang sẽ tự động chuyển vào phòng thi khi đến giờ và bạn đã được duyệt vào ca. Vui lòng không đóng trang này.</p>
     </fieldset>
     <a href="trang_chu.php">Quay lại trang chủ</a>

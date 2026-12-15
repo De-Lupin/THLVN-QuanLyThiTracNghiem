@@ -27,7 +27,7 @@ if ($bai_lam && !empty($bai_lam['bi_khoa'])) {
     sv_chuyen_trang('trang_chu.php');
 }
 if ($bai_lam) {
-    $_SESSION['da_xac_nhan_vao_thi'][$ma_ky_thi] = true;
+    sv_danh_dau_da_xac_nhan($ma_ky_thi, $sv_id);
     sv_chuyen_trang('lam_bai.php?ma_ky_thi=' . $ma_ky_thi);
 }
 
@@ -35,25 +35,22 @@ $thong_bao_loi = '';
 if (is_post()) {
     csrf_verify();
     if (isset($_POST['da_doc_luu_y'])) {
-        $so_lan_nhap_sai = $_SESSION['so_lan_nhap_ma_sai'][$ma_ky_thi] ?? 0;
-        $thoi_diem_het_khoa = $_SESSION['khoa_nhap_ma_den'][$ma_ky_thi] ?? 0;
+        $giay_khoa = sv_giay_con_khoa_nhap_ma($ma_ky_thi, $sv_id);   // khóa lưu trong CSDL, không reset được bằng cách xóa cookie
         $ma_phong_chuan = trim((string)($ky_thi['ma_vao_phong'] ?? ''));
         $ma_da_nhap = strtoupper(trim((string)($_POST['ma_vao_phong'] ?? '')));
 
-        if (time() < $thoi_diem_het_khoa) {
-            $thong_bao_loi = 'Bạn đã nhập sai nhiều lần. Vui lòng thử lại sau ' . ($thoi_diem_het_khoa - time()) . ' giây.';
+        if ($giay_khoa > 0) {
+            $thong_bao_loi = 'Bạn đã nhập sai nhiều lần. Vui lòng thử lại sau ' . $giay_khoa . ' giây.';
         } elseif ($ma_phong_chuan === '' || hash_equals(strtoupper($ma_phong_chuan), $ma_da_nhap)) {
-            unset($_SESSION['so_lan_nhap_ma_sai'][$ma_ky_thi], $_SESSION['khoa_nhap_ma_den'][$ma_ky_thi]);
-            $_SESSION['da_xac_nhan_vao_thi'][$ma_ky_thi] = true;
+            sv_xoa_nhap_ma_sai($ma_ky_thi, $sv_id);
+            sv_danh_dau_da_xac_nhan($ma_ky_thi, $sv_id);
             sv_chuyen_trang('phong_cho.php?ma_ky_thi=' . $ma_ky_thi);
         } else {
-            $so_lan_nhap_sai++;
-            if ($so_lan_nhap_sai >= 5) {
-                $_SESSION['khoa_nhap_ma_den'][$ma_ky_thi] = time() + 60;
-                $so_lan_nhap_sai = 0;
-            }
-            $_SESSION['so_lan_nhap_ma_sai'][$ma_ky_thi] = $so_lan_nhap_sai;
-            $thong_bao_loi = 'Mã vào phòng thi không đúng.';
+            sv_ghi_nhan_nhap_ma_sai($ma_ky_thi, $sv_id);
+            $giay_khoa = sv_giay_con_khoa_nhap_ma($ma_ky_thi, $sv_id);
+            $thong_bao_loi = $giay_khoa > 0
+                ? 'Bạn đã nhập sai ' . SV_SO_LAN_NHAP_MA_TOI_DA . ' lần. Vui lòng thử lại sau ' . $giay_khoa . ' giây.'
+                : 'Mã vào phòng thi không đúng.';
         }
     }
 }

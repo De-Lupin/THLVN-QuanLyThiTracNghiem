@@ -12,7 +12,7 @@ if (is_post()) {
     $sdt = post('so_dien_thoai');
     if (!filter_var($email, FILTER_VALIDATE_EMAIL)) $loi['email'] = 'Email không hợp lệ.';
     elseif (fetch_val('SELECT 1 FROM users WHERE email = ? AND id <> ?', [$email, $sv_id])) $loi['email'] = 'Email này đã được sử dụng.';
-    if ($sdt !== '' && !preg_match('/^(0|\+84)\d{9,10}$/', $sdt)) $loi['sdt'] = 'Số điện thoại không hợp lệ.';
+    if ($sdt !== '' && !preg_match('/^(0\d{9}|\+84\d{9})$/', $sdt)) $loi['sdt'] = 'Số điện thoại không hợp lệ (gồm 10 chữ số, bắt đầu bằng 0 hoặc +84).';
     if (!$loi) {
         q('UPDATE users SET email = ?, so_dien_thoai = ? WHERE id = ?', [$email, $sdt ?: null, $sv_id]);
         log_action('Cập nhật hồ sơ', (string)$ho_so['ma_dinh_danh'], $sv_id);
@@ -29,7 +29,7 @@ require ROOT . '/app/views/sinh_vien_top.php';
 <form method="post">
     <?= csrf_field() ?>
     Email (dùng để nhận mã khi quên mật khẩu):<br>
-    <input type="text" name="email" value="<?= isset($_POST['email']) ? old('email') : e($ho_so['email'] ?? '') ?>" required>
+    <input type="text" name="email" maxlength="150" value="<?= isset($_POST['email']) ? old('email') : e($ho_so['email'] ?? '') ?>" required>
     <?php if (isset($loi['email'])): ?><div class="thong_bao_loi"><?= e($loi['email']) ?></div><?php endif; ?>
     Số điện thoại:<br>
     <input type="text" name="so_dien_thoai" value="<?= isset($_POST['so_dien_thoai']) ? old('so_dien_thoai') : e($ho_so['so_dien_thoai'] ?? '') ?>">

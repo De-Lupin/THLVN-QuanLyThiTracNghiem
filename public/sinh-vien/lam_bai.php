@@ -11,7 +11,7 @@ if (!$ky_thi) {
     flash('err', 'Bạn không có trong danh sách của kỳ thi này hoặc kỳ thi chưa mở.');
     sv_chuyen_trang('trang_chu.php');
 }
-if (empty($_SESSION['da_xac_nhan_vao_thi'][$ma_ky_thi])) {
+if (!sv_da_xac_nhan_vao_thi($ma_ky_thi, $sv_id)) {
     sv_chuyen_trang('luu_y_quan_trong.php?ma_ky_thi=' . $ma_ky_thi);
 }
 
@@ -35,12 +35,22 @@ if (!$luot) {
         sv_chuyen_trang('ket_qua.php?ma_ky_thi=' . $ma_ky_thi);
     }
     if (!sv_duoc_phep_vao_thi($ky_thi)) {
-        flash('warn', 'Chưa thể vào phòng thi: bạn chưa được duyệt, chưa đến giờ hoặc ca thi đã đóng.');
+        flash('warn', 'Chưa thể vào phòng thi: ' . (sv_ly_do_chua_vao_thi($ky_thi) ?: 'bạn chưa đủ điều kiện vào thi.'));
         sv_chuyen_trang('phong_cho.php?ma_ky_thi=' . $ma_ky_thi);
     }
-    q('INSERT INTO luot_thi (ky_thi_id, ca_thi_id, sinh_vien_id, lan_thi, bat_dau, ket_noi_cuoi) VALUES (?,?,?,?,NOW(),NOW())',
-      [$ma_ky_thi, $ky_thi['ca_thi_id'] ?: null, $sv_id, sv_so_luot_da_nop($ma_ky_thi, $sv_id) + 1]);
-    log_action('Bắt đầu làm bài', (string)$ky_thi['ma'], $sv_id);
+    // Khóa theo (kỳ thi, sinh viên): mở 2 tab cùng lúc chỉ tạo được 1 lượt thi
+    $ten_khoa = 'luot_thi_' . $ma_ky_thi . '_' . $sv_id;
+    q('SELECT GET_LOCK(?, 10)', [$ten_khoa]);
+    try {
+        $luot = sv_lay_luot_thi_hien_tai($ma_ky_thi, $sv_id);
+        if (!$luot || $luot['nop_luc']) {
+            q('INSERT INTO luot_thi (ky_thi_id, ca_thi_id, sinh_vien_id, lan_thi, bat_dau, ket_noi_cuoi) VALUES (?,?,?,?,NOW(),NOW())',
+              [$ma_ky_thi, $ky_thi['ca_thi_id'] ?: null, $sv_id, sv_so_luot_da_nop($ma_ky_thi, $sv_id) + 1]);
+            log_action('Bắt đầu làm bài', (string)$ky_thi['ma'], $sv_id);
+        }
+    } finally {
+        q('SELECT RELEASE_LOCK(?)', [$ten_khoa]);
+    }
     $luot = sv_lay_luot_thi_hien_tai($ma_ky_thi, $sv_id);
 } else {
     // Vào lại sau khi mất kết nối (im lặng quá 60 giây) mới tính là một lần vào lại; quá 3 lần thì tạm khóa
