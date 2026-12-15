@@ -12,6 +12,7 @@ $menuChinh = ['home' => ['Trang chủ', 'index.php'], 'lich' => ['Lịch thi', '
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title><?= e($page_title ?? 'Hệ thống thi trắc nghiệm') ?> – ĐH Quy Nhơn</title>
 <link rel="stylesheet" href="<?= e(url('assets/css/app.css')) ?>">
+<link rel="stylesheet" href="<?= e(url('assets/css/public.css')) ?>">
 </head><body>
 
 <header class="topbar"><div class="in">
